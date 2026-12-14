@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* 見た目は授業のミトオシにそろえる（クリーム地・白いパネル・押すと太枠のボタン） */
-:root{--ink:#1f2a24;--sub:#5f6b64;--line:#e6e0d6;--bg:#f4ece0;--tag:#ecebf1;--soon:#f5aaa0;--near:#f7c98a;--doneink:#9a948a}
+:root{--ink:#1f2a24;--sub:#5f6b64;--line:#e6e0d6;--bg:#f4ece0;--tag:#ecebf1;--soon:#f5aaa0;--near:#f7c98a;--doneink:#9a948a;--err:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Yu Gothic UI",sans-serif;font-weight:500}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
@@ -19,20 +19,23 @@ h1{font-size:clamp(20px,5.4vw,26px);margin:0 0 10px;font-weight:700}
 .meet .note{color:var(--sub);font-size:14px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
 .bar .lb{color:var(--sub);font-size:13px;margin-right:2px}
-.bar button{font:inherit;font-size:14px;font-weight:700;background:#fff;color:#66615a;border:3px solid transparent;border-radius:8px;padding:5px 12px;cursor:pointer}
-.bar button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
-.bar button:active{transform:translateY(2px)}
+.bar button,.pick button{font:inherit;font-size:14px;font-weight:700;background:#fff;color:#66615a;border:3px solid transparent;border-radius:8px;padding:5px 12px;cursor:pointer}
+.bar button[aria-pressed="true"],.pick button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+button:active{transform:translateY(2px)}
 .prog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px}
 .track{flex:1;height:8px;background:#e2d8c8;border-radius:99px;overflow:hidden}
 .fill{height:100%;background:var(--ink);width:0}
+.sync{font-size:12px;color:var(--sub);min-height:18px;margin:2px 0 0}
+.sync.err{color:var(--err);font-weight:700}
 .panel{background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
-.panel h2{font-size:17px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.panel h2{font-size:17px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
 .panel h2 small{color:var(--sub);font-size:13px;font-weight:500;white-space:nowrap}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
 li.sub{padding-left:28px}
-.box{flex:none;width:20px;height:20px;margin-top:2px;border:2px solid var(--ink);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1}
+.box{flex:none;width:20px;height:20px;margin-top:2px;border:2px solid var(--ink);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;background:#fff;color:var(--ink);padding:0;font-family:inherit}
+button.box{cursor:pointer;width:26px;height:26px;margin-top:0}
 li.done .box{background:var(--ink);color:#fff}
 .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
 .text{font-size:15px;line-height:1.6;text-wrap:pretty;overflow-wrap:anywhere}
@@ -49,50 +52,120 @@ li.done .text{color:var(--doneink);text-decoration:line-through}
 .foot{color:var(--sub);font-size:12px;line-height:1.8;margin-top:18px}
 li.ctx{opacity:.45}
 .off{display:none}
+/* 編集 */
+.ed{flex:none;font:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.addrow{padding-top:8px;border-top:1px solid var(--line);margin-top:2px}
+.add{font:inherit;font-size:14px;font-weight:700;background:var(--bg);color:var(--ink);border:2px dashed #c9bfae;border-radius:8px;padding:6px 12px;cursor:pointer;width:100%;text-align:left}
+.addgroup{margin-top:14px}
+li.form{display:block}
+.f{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:10px;padding:12px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub);font-weight:700}
+.f input[type=text],.f input[type=date],.f textarea,.f select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid #cfc6b6;border-radius:8px;padding:6px 8px;width:100%}
+.f textarea{resize:vertical;min-height:52px;line-height:1.5}
+.f .row{display:flex;gap:10px;flex-wrap:wrap}
+.f .row>label{flex:1 1 160px}
+.f .chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.f .chk input{width:18px;height:18px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font-size:13px;padding:3px 10px;border-color:#e4ddd0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts .save{font:inherit;font-size:15px;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}
+.acts .cancel{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--ink);border:2px solid #cfc6b6;border-radius:8px;padding:6px 14px;cursor:pointer}
+.acts .del{font:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--err);border:2px solid #e6b9b5;border-radius:8px;padding:5px 12px;cursor:pointer;margin-left:auto}
+.ferr{color:var(--err);font-size:13px;font-weight:700;margin:0;min-height:0}
+.gate{background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:inset 0 0 0 3px var(--ink)}
+.gate p{margin:0 0 8px;font-size:14px}
+.gate .acts input{font:inherit;font-size:15px;border:2px solid #cfc6b6;border-radius:8px;padding:6px 8px;flex:1 1 160px;min-width:0}
+.linkbtn{font:inherit;font-size:12px;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
 </style></head><body><div class="wrap">
 <h1 id="title"></h1>
 <div class="meet" id="meet"></div>
 <div class="bar" id="who"><span class="lb">担当</span></div>
 <div class="bar" id="pastbar"><span class="lb">終わったもの</span><button type="button" data-past="show" aria-pressed="true">出す</button><button type="button" data-past="hide" aria-pressed="false">隠す</button></div>
 <div class="prog"><div class="track"><div class="fill" id="fill"></div></div><span id="count"></span></div>
+<p class="sync" id="sync"></p>
+<div id="gate" class="gate off"></div>
 <div id="list"></div>
+<div id="addgroup" class="addgroup off"><button type="button" class="add" data-act="gadd">＋ 枠を足す</button></div>
 <p class="foot" id="foot"></p>
 </div>
 <script>
-var D = {"title": "研究部チェックリスト", "meeting": {"label": "次回研究部会", "date": "2026-12-08", "note": "1・2・3月の提案"}, "updated": "2026-11-13", "groups": [{"key": "rainendo", "title": "来年度の研究"}, {"key": "jugyo", "title": "研究授業"}, {"key": "wakamatsu", "title": "若松先生の講評（10/27の研究授業）"}, {"key": "jugyo0128", "title": "1/28 研究授業"}, {"key": "week", "title": "見に行く公開week"}, {"key": "kenshu", "title": "職員研修"}, {"key": "miniken", "title": "ミニ研"}, {"key": "katei", "title": "家庭学習"}], "items": [{"id": "a01", "group": "rainendo", "text": "来年度の研究テーマについて", "who": ["新井", "谷口", "矢野"]}, {"id": "a01a", "group": "rainendo", "text": "管理職に方向性を話して了承をもらう", "who": ["新井", "谷口", "矢野"], "sub": true, "note": "11/12の打ち合わせ"}, {"id": "a01b", "group": "rainendo", "text": "アンケートのしめきり・提出先を決めて学年に配る（学年で1枚）", "who": ["新井", "谷口", "矢野"], "sub": true, "note": "たたき台は11/13にグループLINEへ"}, {"id": "a01c", "group": "rainendo", "text": "集めた意見をまとめて学年に返す → 3月の研究総括で決める", "due": "2027-03-01", "who": ["新井", "谷口", "矢野"], "sub": true, "note": "3月頭まで"}, {"id": "a02", "group": "rainendo", "text": "来年度の研究体制について", "who": ["新井", "谷口", "矢野"]}, {"id": "a03", "group": "jugyo", "text": "研究授業の振り返り共有", "who": ["新居"]}, {"id": "a04", "group": "jugyo", "text": "授業見学シートのフォーマット編集", "who": ["新井"], "sub": true}, {"id": "a05", "group": "jugyo", "text": "指導案検討のもちかたを検討（変える？そのまま？）", "who": ["廣田", "新居", "新井", "矢野"]}, {"id": "a06", "group": "jugyo", "text": "研究授業の講師依頼（新井 → 新居・廣田）", "who": ["新井"]}, {"id": "a07", "group": "jugyo", "text": "授業づくりシートの催促（小学部）", "note": "いちど声かけ済み", "who": ["矢野"]}, {"id": "a08", "group": "jugyo", "text": "授業づくりシートの催促（中学部）", "note": "いちど声かけ済み", "who": ["杉浦", "上仲"]}, {"id": "b01", "group": "wakamatsu", "text": "2本目の動画講評の依頼書を作って送る", "due": "2026-11-13", "who": ["新井"]}, {"id": "b02", "group": "wakamatsu", "text": "講評用の資料をそろえる（指導案2本・授業の動画や写真・研究協議の記録）", "who": ["新井"]}, {"id": "b03", "group": "wakamatsu", "text": "講評動画を受け取り、職員に視聴を案内する", "due": "2026-12-15", "who": ["新井"]}, {"id": "c01", "group": "jugyo0128", "text": "授業者・時程を決める（指導案検討②も）", "who": ["新井"]}, {"id": "c02", "group": "jugyo0128", "text": "中籍の研究授業者を決める", "who": ["新井"]}, {"id": "c03", "group": "jugyo0128", "text": "協議の講評講師を決めて依頼する", "who": ["新井"]}, {"id": "c04", "group": "jugyo0128", "text": "実施要項を教育センターへ出す", "due": "2026-12-18", "who": ["新井"]}, {"id": "c05", "group": "jugyo0128", "text": "受付・名簿・案内板・印刷の段取り", "due": "2027-01-21", "who": ["新井"]}, {"id": "c06", "group": "jugyo0128", "text": "研究協議のあとの総括の準備", "due": "2027-01-27", "who": ["新井"]}, {"id": "c07", "group": "jugyo0128", "text": "指導案をグループごとに読み込む会の声かけ（小3算数／中学）", "who": ["矢野", "杉浦"], "note": "指導案検討会①の約1週間前（検討会の日付は未確認）"}, {"id": "c08", "group": "jugyo0128", "text": "指導案検討会のあとに残って役割を確かめる", "who": ["矢野", "杉浦", "上仲"], "note": "検討会①と②のあと毎回"}, {"id": "c09", "group": "jugyo0128", "text": "当日の時程と役割表を紙で配る", "who": ["新井", "矢野"], "note": "たたき台は新井"}, {"id": "c10", "group": "jugyo0128", "text": "杉浦さん・上仲さんに一人ずつ役割を渡す", "who": ["新井"]}, {"id": "c11", "group": "jugyo0128", "text": "講師の窓口を一本にする", "who": ["廣田"]}, {"id": "c12", "group": "jugyo0128", "text": "講師の紹介文をもらう", "due": "2027-01-21", "who": ["廣田"], "sub": true}, {"id": "c13", "group": "jugyo0128", "text": "講師と当日の端末・話す内容を最終確認", "who": ["廣田"], "sub": true}, {"id": "c14", "group": "jugyo0128", "text": "部屋ごとに、講師を校長室まで案内する人を決める", "who": ["廣田"], "sub": true}, {"id": "c15", "group": "jugyo0128", "text": "協議の流れをフロー図にする・ワークと印刷物をそろえる", "due": "2027-01-21", "who": ["新井"]}, {"id": "c16", "group": "jugyo0128", "text": "協議の前日に研究部で集まる", "due": "2027-01-27", "who": ["矢野"]}, {"id": "a09", "group": "week", "text": "入力確認 → 催促（西館2・3・6年）", "note": "いちど声かけ済み", "who": ["玉野"]}, {"id": "a10", "group": "kenshu", "text": "3月の職員研修の内容について", "who": ["兵頭", "上仲", "原"]}, {"id": "a11", "group": "miniken", "text": "11月のミニ研", "who": ["兵頭", "上仲", "原"]}, {"id": "a12", "group": "katei", "text": "9年プロジェクトの入力確認 → 催促", "note": "いちど声かけ済み", "who": ["梅木"]}]};
+var D = {"title": "研究部チェックリスト", "meeting": {"label": "次回研究部会", "date": "2026-12-08", "note": "1・2・3月の提案"}, "groups": [{"key": "rainendo", "title": "来年度の研究"}, {"key": "jugyo", "title": "研究授業"}, {"key": "wakamatsu", "title": "若松先生の講評（10/27の研究授業）"}, {"key": "jugyo0128", "title": "1/28 研究授業"}, {"key": "week", "title": "見に行く公開week"}, {"key": "kenshu", "title": "職員研修"}, {"key": "miniken", "title": "ミニ研"}, {"key": "katei", "title": "家庭学習"}], "updated": "2026-11-13", "items": [{"id": "a01", "group": "rainendo", "text": "来年度の研究テーマについて", "who": ["新井", "谷口", "矢野"]}, {"id": "a01a", "group": "rainendo", "text": "管理職に方向性を話して了承をもらう", "who": ["新井", "谷口", "矢野"], "note": "11/12の打ち合わせ", "sub": true}, {"id": "a01b", "group": "rainendo", "text": "アンケートのしめきり・提出先を決めて学年に配る（学年で1枚）", "who": ["新井", "谷口", "矢野"], "note": "たたき台は11/13にグループLINEへ", "sub": true}, {"id": "a01c", "group": "rainendo", "text": "集めた意見をまとめて学年に返す → 3月の研究総括で決める", "who": ["新井", "谷口", "矢野"], "due": "2027-03-01", "note": "3月頭まで", "sub": true}, {"id": "a02", "group": "rainendo", "text": "来年度の研究体制について", "who": ["新井", "谷口", "矢野"]}, {"id": "a03", "group": "jugyo", "text": "研究授業の振り返り共有", "who": ["新居"]}, {"id": "a04", "group": "jugyo", "text": "授業見学シートのフォーマット編集", "who": ["新井"], "sub": true}, {"id": "a05", "group": "jugyo", "text": "指導案検討のもちかたを検討（変える？そのまま？）", "who": ["廣田", "新居", "新井", "矢野"]}, {"id": "a06", "group": "jugyo", "text": "研究授業の講師依頼（新井 → 新居・廣田）", "who": ["新井"]}, {"id": "a07", "group": "jugyo", "text": "授業づくりシートの催促（小学部）", "who": ["矢野"], "note": "いちど声かけ済み"}, {"id": "a08", "group": "jugyo", "text": "授業づくりシートの催促（中学部）", "who": ["杉浦", "上仲"], "note": "いちど声かけ済み"}, {"id": "b01", "group": "wakamatsu", "text": "2本目の動画講評の依頼書を作って送る", "who": ["新井"], "due": "2026-11-13"}, {"id": "b02", "group": "wakamatsu", "text": "講評用の資料をそろえる（指導案2本・授業の動画や写真・研究協議の記録）", "who": ["新井"]}, {"id": "b03", "group": "wakamatsu", "text": "講評動画を受け取り、職員に視聴を案内する", "who": ["新井"], "due": "2026-12-15"}, {"id": "c01", "group": "jugyo0128", "text": "授業者・時程を決める（指導案検討②も）", "who": ["新井"]}, {"id": "c02", "group": "jugyo0128", "text": "中籍の研究授業者を決める", "who": ["新井"]}, {"id": "c03", "group": "jugyo0128", "text": "協議の講評講師を決めて依頼する", "who": ["新井"]}, {"id": "c04", "group": "jugyo0128", "text": "実施要項を教育センターへ出す", "who": ["新井"], "due": "2026-12-18"}, {"id": "c05", "group": "jugyo0128", "text": "受付・名簿・案内板・印刷の段取り", "who": ["新井"], "due": "2027-01-21"}, {"id": "c06", "group": "jugyo0128", "text": "研究協議のあとの総括の準備", "who": ["新井"], "due": "2027-01-27"}, {"id": "c07", "group": "jugyo0128", "text": "指導案をグループごとに読み込む会の声かけ（小3算数／中学）", "who": ["矢野", "杉浦"], "note": "指導案検討会①の約1週間前（検討会の日付は未確認）"}, {"id": "c08", "group": "jugyo0128", "text": "指導案検討会のあとに残って役割を確かめる", "who": ["矢野", "杉浦", "上仲"], "note": "検討会①と②のあと毎回"}, {"id": "c09", "group": "jugyo0128", "text": "当日の時程と役割表を紙で配る", "who": ["新井", "矢野"], "note": "たたき台は新井"}, {"id": "c10", "group": "jugyo0128", "text": "杉浦さん・上仲さんに一人ずつ役割を渡す", "who": ["新井"]}, {"id": "c11", "group": "jugyo0128", "text": "講師の窓口を一本にする", "who": ["廣田"]}, {"id": "c12", "group": "jugyo0128", "text": "講師の紹介文をもらう", "who": ["廣田"], "due": "2027-01-21", "sub": true}, {"id": "c13", "group": "jugyo0128", "text": "講師と当日の端末・話す内容を最終確認", "who": ["廣田"], "sub": true}, {"id": "c14", "group": "jugyo0128", "text": "部屋ごとに、講師を校長室まで案内する人を決める", "who": ["廣田"], "sub": true}, {"id": "c15", "group": "jugyo0128", "text": "協議の流れをフロー図にする・ワークと印刷物をそろえる", "who": ["新井"], "due": "2027-01-21"}, {"id": "c16", "group": "jugyo0128", "text": "協議の前日に研究部で集まる", "who": ["矢野"], "due": "2027-01-27"}, {"id": "a09", "group": "week", "text": "入力確認 → 催促（西館2・3・6年）", "who": ["玉野"], "note": "いちど声かけ済み"}, {"id": "a10", "group": "kenshu", "text": "3月の職員研修の内容について", "who": ["兵頭", "上仲", "原"]}, {"id": "a11", "group": "miniken", "text": "11月のミニ研", "who": ["兵頭", "上仲", "原"]}, {"id": "a12", "group": "katei", "text": "9年プロジェクトの入力確認 → 催促", "who": ["梅木"], "note": "いちど声かけ済み"}]};     // 前回の控え（すぐ出すため）。開いたらGASから最新を読みなおす
+var API = "https://script.google.com/macros/s/AKfycbzQxZT-NTD0Gq6hN15hXfNi2XN-J-fJo-gjbLhABCToOJq6T_R5bPPphorAbmfC2M5t/exec";
 (function(){
   var DOW = '日月火水木金土';
+  var $ = function(id){ return document.getElementById(id); };
   function zen(x){ return String(x).replace(/[0-9]/g, function(d){ return String.fromCharCode(d.charCodeAt(0) + 0xFEE0); }).replace(/\//g, '／'); }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function ymd(dt){ return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2); }
   function parse(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function md(s){ var d = parse(s); return zen((d.getMonth() + 1) + '/' + d.getDate()) + '（' + DOW[d.getDay()] + '）'; }
+  function hhmm(){ var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
   var today = ymd(new Date());
   function daysTo(s){ return Math.round((parse(s) - parse(today)) / 86400000); }
+  function ls(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
 
-  document.getElementById('title').textContent = D.title;
-  var m = D.meeting, left = daysTo(m.date);
-  document.getElementById('meet').innerHTML = '<b>' + esc(m.label) + '　' + md(m.date) + '</b>' +
-    (left >= 0 ? '<span class="left">' + (left === 0 ? '今日' : 'あと' + zen(left) + '日') + '</span>' : '') +
-    '<span class="note">' + esc(zen(m.note)) + '</span>';
-
-  // 担当のボタン：出てくる順。?t=新井 で最初からその人だけにできる
-  var people = [];
-  D.items.forEach(function(i){ i.who.forEach(function(w){ if (people.indexOf(w) < 0) people.push(w); }); });
   var q = new URLSearchParams(location.search);
+  // 合言葉つきのURL（?k=…）で開いたら覚えて、URLからは消す（そのまま人に回さないように）
+  if (q.get('k')) { lsSet('kb_pass', q.get('k')); q.delete('k'); }
+  var pass = ls('kb_pass');
+  var editing = false;      // 合言葉が通ったら true
+  var fresh = false;        // GASから読めたら true（それまでは直せない）
+  var busy = false;
+  var form = null;          // 開いている入力欄 {mode:'add'|'edit'|'meet', id, group}
   var me = q.get('t') || '';
-  if (people.indexOf(me) < 0) me = '';
   var past = q.get('past') === 'hide' ? 'hide' : 'show';
-  var wb = document.getElementById('who');
-  [''].concat(people).forEach(function(p){
-    var b = document.createElement('button');
-    b.type = 'button'; b.dataset.t = p; b.textContent = p || 'ぜんぶ';
-    b.addEventListener('click', function(){ me = p; render(); });
-    wb.appendChild(b);
-  });
-  document.querySelectorAll('#pastbar button').forEach(function(b){
-    b.addEventListener('click', function(){ past = b.dataset.past; render(); });
-  });
+
+  function sync(text, err){ var el = $('sync'); el.textContent = text; el.classList.toggle('err', !!err); }
+
+  function call(body){
+    body.kb = 1;
+    if (body.op !== 'get') body.pass = pass;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); });
+  }
+
+  function people(){
+    var ps = [];
+    D.items.forEach(function(i){ i.who.forEach(function(w){ if (ps.indexOf(w) < 0) ps.push(w); }); });
+    return ps;
+  }
+
+  function drawHead(){
+    document.title = D.title;
+    $('title').textContent = D.title;
+    var m = D.meeting;
+    if (form && form.mode === 'meet') {
+      $('meet').innerHTML = '<form class="f" data-f="meet" style="flex:1">' +
+        '<div class="row"><label>名前<input type="text" name="label" value="' + esc(m.label) + '"></label>' +
+        '<label>日にち<input type="date" name="date" value="' + esc(m.date) + '"></label></div>' +
+        '<label>※補足<input type="text" name="note" value="' + esc(m.note || '') + '"></label>' +
+        '<div class="acts"><button class="save" type="submit">保存</button><button class="cancel" type="button" data-act="cancel">やめる</button></div>' +
+        '<p class="ferr"></p></form>';
+      return;
+    }
+    var left = daysTo(m.date);
+    $('meet').innerHTML = '<b>' + esc(m.label) + '　' + md(m.date) + '</b>' +
+      (left >= 0 ? '<span class="left">' + (left === 0 ? '今日' : 'あと' + zen(left) + '日') + '</span>' : '<span class="left">終わりました</span>') +
+      '<span class="note">' + esc(zen(m.note || '')) + '</span>' +
+      (editing ? '<button type="button" class="ed" data-act="meet" style="margin-left:auto">直す</button>' : '');
+  }
+
+  function drawWho(){
+    var wb = $('who');
+    wb.querySelectorAll('button').forEach(function(b){ b.remove(); });
+    var ps = people();
+    if (me && ps.indexOf(me) < 0) me = '';
+    [''].concat(ps).forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.t = p; b.textContent = p || 'ぜんぶ';
+      b.setAttribute('aria-pressed', p === me ? 'true' : 'false');
+      b.addEventListener('click', function(){ me = p; render(); });
+      wb.appendChild(b);
+    });
+  }
 
   function itemHTML(i){
     var cls = (i.sub ? 'sub ' : '') + (i.done ? 'done' : '');
@@ -102,16 +175,42 @@ var D = {"title": "研究部チェックリスト", "meeting": {"label": "次回
       due = '<span class="due' + c + '">〆' + md(i.due) + (k < 0 ? '　すぎています' : '') + '</span>';
     }
     var tags = i.who.map(function(w){ return '<span class="tag' + (w === me ? ' me' : '') + '">' + esc(w) + '</span>'; }).join('');
-    return '<li class="' + cls + '"><span class="box" aria-label="' + (i.done ? '済み' : 'まだ') + '">' + (i.done ? '✓' : '') + '</span>' +
+    var box = editing
+      ? '<button type="button" class="box" data-act="done" data-id="' + esc(i.id) + '" aria-label="' + (i.done ? '済み（押すと、まだにもどす）' : 'まだ（押すと済み）') + '">' + (i.done ? '✓' : '') + '</button>'
+      : '<span class="box" aria-label="' + (i.done ? '済み' : 'まだ') + '">' + (i.done ? '✓' : '') + '</span>';
+    return '<li class="' + cls + '" data-id="' + esc(i.id) + '">' + box +
       '<span class="body"><span class="text">' + (i.sub ? '→ ' : '') + esc(zen(i.text)) + '</span>' +
       '<span class="meta">' + tags + due +
       (i.note ? '<span class="note">※' + esc(zen(i.note)) + '</span>' : '') +
       (i.done ? '<span class="donedate">' + md(i.done) + ' 済み</span>' : '') +
-      '</span></span></li>';
+      '</span></span>' +
+      (editing ? '<button type="button" class="ed" data-act="edit" data-id="' + esc(i.id) + '">直す</button>' : '') +
+      '</li>';
+  }
+
+  function formHTML(i, group){
+    var isNew = !i;
+    i = i || { text: '', who: me ? [me] : [], due: '', note: '', sub: false, group: group };
+    var ps = people();
+    i.who.forEach(function(w){ if (ps.indexOf(w) < 0) ps.push(w); });
+    var pick = ps.map(function(p){ return '<button type="button" data-w="' + esc(p) + '" aria-pressed="' + (i.who.indexOf(p) >= 0) + '">' + esc(p) + '</button>'; }).join('');
+    var gsel = isNew ? '' : '<label>枠<select name="group">' + D.groups.map(function(g){ return '<option value="' + esc(g.key) + '"' + (g.key === i.group ? ' selected' : '') + '>' + esc(g.title) + '</option>'; }).join('') + '</select></label>';
+    return '<li class="form"><form class="f" data-f="item" data-id="' + (isNew ? '' : esc(i.id)) + '" data-group="' + esc(i.group) + '">' +
+      '<label>やること<textarea name="text" rows="2">' + esc(i.text) + '</textarea></label>' +
+      '<div><div style="font-size:13px;color:var(--sub);font-weight:700;margin-bottom:4px">担当（押して選ぶ）</div><div class="pick">' + pick + '</div></div>' +
+      '<label>ほかの人<input type="text" name="more" placeholder="名字を「、」で区切って"></label>' +
+      '<div class="row"><label>〆（なければ空のまま）<input type="date" name="due" value="' + esc(i.due || '') + '"></label>' + gsel + '</div>' +
+      '<label>※補足<input type="text" name="note" value="' + esc(i.note || '') + '"></label>' +
+      '<label class="chk"><input type="checkbox" name="sub"' + (i.sub ? ' checked' : '') + '>上の項目の小項目（→）にする</label>' +
+      '<div class="acts"><button class="save" type="submit">' + (isNew ? '足す' : '保存') + '</button><button class="cancel" type="button" data-act="cancel">やめる</button>' +
+      (isNew ? '' : '<button class="del" type="button" data-act="del" data-id="' + esc(i.id) + '">この項目を消す</button>') + '</div>' +
+      '<p class="ferr"></p></form></li>';
   }
 
   function render(){
-    wb.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.t === me ? 'true' : 'false'); });
+    if (!D) return;
+    drawHead();
+    drawWho();
     document.querySelectorAll('#pastbar button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.past === past ? 'true' : 'false'); });
     var mine = D.items.filter(function(i){ return !me || i.who.indexOf(me) >= 0; });
     // 小項目（→）だけが当たったときは、親の項目も薄く出す（数には入れない）
@@ -121,26 +220,163 @@ var D = {"title": "研究部チェックリスト", "meeting": {"label": "次回
       for (var k = n - 1; k >= 0; k--){ var p = D.items[k]; if (!p.sub){ if (mine.indexOf(p) < 0) ctx[p.id] = true; break; } }
     });
     var done = mine.filter(function(i){ return i.done; }).length;
-    document.getElementById('count').textContent = (me ? me + 'さん　' : '') + zen(done) + '／' + zen(mine.length) + ' 完了';
-    document.getElementById('fill').style.width = (mine.length ? done / mine.length * 100 : 0) + '%';
+    $('count').textContent = (me ? me + 'さん　' : '') + zen(done) + '／' + zen(mine.length) + ' 完了';
+    $('fill').style.width = (mine.length ? done / mine.length * 100 : 0) + '%';
     var html = '';
     D.groups.forEach(function(g){
       var gi = mine.filter(function(i){ return i.group === g.key; });
       var gd = gi.filter(function(i){ return i.done; }).length;
       var shown = D.items.filter(function(i){ return i.group === g.key && (mine.indexOf(i) >= 0 || ctx[i.id]) && (past === 'show' || !i.done || ctx[i.id]); });
-      if (!shown.filter(function(i){ return !ctx[i.id]; }).length) return;
-      html += '<section class="panel"><h2>' + esc(zen(g.title)) + '<small>' + zen(gd) + '／' + zen(gi.length) + '</small></h2><ul>' +
-        shown.map(function(i){ var h = itemHTML(i); return ctx[i.id] ? h.replace('<li class="', '<li class="ctx ') : h; }).join('') + '</ul></section>';
+      var adding = form && form.mode === 'add' && form.group === g.key;
+      // 編集中は、項目がない枠も出す（そこに足せるように）
+      if (!shown.filter(function(i){ return !ctx[i.id]; }).length && !editing) return;
+      var lis = shown.map(function(i){
+        if (form && form.mode === 'edit' && form.id === i.id) return formHTML(i);
+        var h = itemHTML(i); return ctx[i.id] ? h.replace('<li class="', '<li class="ctx ') : h;
+      }).join('');
+      if (adding) lis += formHTML(null, g.key);
+      html += '<section class="panel"><h2><span>' + esc(zen(g.title)) +
+        (editing ? ' <button type="button" class="ed" data-act="gname" data-key="' + esc(g.key) + '">名前</button>' : '') +
+        '</span><small>' + zen(gd) + '／' + zen(gi.length) + '</small></h2><ul>' + lis + '</ul>' +
+        (editing && !adding ? '<div class="addrow"><button type="button" class="add" data-act="add" data-group="' + esc(g.key) + '">＋ やることを足す</button></div>' : '') +
+        (editing && !D.items.some(function(i){ return i.group === g.key; }) ? '<div class="addrow"><button type="button" class="ed" data-act="gdel" data-key="' + esc(g.key) + '">この枠を消す</button></div>' : '') +
+        '</section>';
     });
     if (!html) html = '<p class="empty">' + (mine.length ? 'ぜんぶ終わっています。' : 'この人の担当はありません。') + '</p>';
-    document.getElementById('list').innerHTML = html;
+    $('list').innerHTML = html;
+    $('addgroup').classList.toggle('off', !editing);
+    $('foot').innerHTML = '更新　' + md(D.updated) + '<br>' + (editing
+      ? '編集できます。□を押すと済み／まだ、「直す」で中身を変えられます。　<button type="button" class="linkbtn" data-act="logout">この端末で編集をやめる</button>'
+      : '見るだけの表示です。　<button type="button" class="linkbtn" data-act="login">編集する（合言葉）</button>');
+    if (form) { var t = document.querySelector('form.f textarea, form.f input'); if (t && document.activeElement === document.body) t.focus(); }
     var u = new URL(location.href);
+    u.searchParams.delete('k');
     if (me) u.searchParams.set('t', me); else u.searchParams.delete('t');
     if (past === 'hide') u.searchParams.set('past', 'hide'); else u.searchParams.delete('past');
     history.replaceState(null, '', u);
   }
-  document.getElementById('foot').innerHTML = '更新　' + md(D.updated) + '<br>直したいこと・終わったことは新井まで。';
-  render();
+
+  // ---- サーバーとのやりとり ----
+  function apply(res, okText){
+    if (res && res.state) D = res.state;
+    if (res && res.ok) { form = null; sync(okText + '　' + hhmm()); render(); return true; }
+    if (res && res.error === 'pass') { editing = false; pass = ''; lsSet('kb_pass', ''); form = null; render(); openGate('合言葉が変わったようです。入れ直してください。'); return false; }
+    var msg = (res && res.error) || '保存できませんでした';
+    // 入力中なら打った中身を残したまま、エラーだけ出す
+    var fe = form && document.querySelector('form.f .ferr');
+    if (fe) { fe.textContent = msg; document.querySelectorAll('.save').forEach(function(b){ b.disabled = false; }); }
+    else render();
+    sync(msg, true);
+    return false;
+  }
+  function send(body, okText){
+    if (busy) return;
+    if (!fresh) { sync('最新を読みこんでから直せます。少し待ってください。', true); return; }
+    busy = true; sync('保存しています…');
+    document.querySelectorAll('.save').forEach(function(b){ b.disabled = true; });
+    call(body).then(function(res){ busy = false; apply(res, okText); })
+      .catch(function(){ busy = false; sync('つながりませんでした。もう一度押してください。', true); document.querySelectorAll('.save').forEach(function(b){ b.disabled = false; }); });
+  }
+  function load(){
+    if (!API) { fresh = true; render(); return; }
+    if (form || busy) return;   // 入力中は読みなおさない
+    sync(D ? '最新を読みこんでいます…' : '読みこんでいます…');
+    call({ op: 'get' }).then(function(res){
+      if (res && res.ok && res.state) { D = res.state; fresh = true; sync('最新　' + hhmm()); render(); }
+      else sync('読みこめませんでした。下の表は前回の控えです。', true);
+    }).catch(function(){ sync('読みこめませんでした。下の表は前回の控えです。', true); });
+  }
+
+  // ---- 合言葉 ----
+  function openGate(msg){
+    var g = $('gate');
+    g.innerHTML = '<p>研究部の合言葉を入れると、足す・直す・済みにするができます。</p>' +
+      '<form class="acts" data-f="gate"><input type="password" name="pass" autocomplete="off" aria-label="合言葉"><button class="save" type="submit">入る</button><button class="cancel" type="button" data-act="gclose">やめる</button></form>' +
+      '<p class="ferr">' + esc(msg || '') + '</p>';
+    g.classList.remove('off');
+    g.querySelector('input').focus();
+  }
+  function tryPass(p, quiet){
+    pass = p;
+    return call({ op: 'auth' }).then(function(res){
+      if (res && res.ok) { editing = true; lsSet('kb_pass', p); $('gate').classList.add('off'); render(); return true; }
+      pass = ''; lsSet('kb_pass', '');
+      if (!quiet) { var e = document.querySelector('#gate .ferr'); if (e) e.textContent = '合言葉がちがいます。'; }
+      return false;
+    }).catch(function(){ if (!quiet) { var e = document.querySelector('#gate .ferr'); if (e) e.textContent = 'つながりませんでした。'; } return false; });
+  }
+
+  // ---- 押したとき ----
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-act],[data-w],[data-past]');
+    if (!b) return;
+    if (b.dataset.past) { past = b.dataset.past; render(); return; }
+    if (b.dataset.w !== undefined) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
+    var act = b.dataset.act;
+    if (act === 'login') { openGate(''); return; }
+    if (act === 'gclose') { $('gate').classList.add('off'); return; }
+    if (act === 'logout') { editing = false; form = null; pass = ''; lsSet('kb_pass', ''); render(); return; }
+    if (!editing) return;
+    if (act === 'cancel') { form = null; render(); return; }
+    if (form && act !== 'del') { sync('開いている入力を「保存」か「やめる」で閉じてからにしてください。', true); return; }
+    if (act === 'done') {
+      var it = D.items.filter(function(i){ return i.id === b.dataset.id; })[0];
+      if (!it) return;
+      send({ op: 'done', id: it.id, done: it.done ? '' : today }, it.done ? '「まだ」にもどしました' : '済みにしました');
+    } else if (act === 'edit') { form = { mode: 'edit', id: b.dataset.id }; render(); }
+    else if (act === 'add') { form = { mode: 'add', group: b.dataset.group }; render(); }
+    else if (act === 'meet') { form = { mode: 'meet' }; render(); }
+    else if (act === 'del') {
+      var di = D.items.filter(function(i){ return i.id === b.dataset.id; })[0];
+      if (di && confirm('「' + di.text + '」を消します。もとに戻せません。よいですか？')) send({ op: 'del', id: di.id }, '消しました');
+    } else if (act === 'gname') {
+      var g = D.groups.filter(function(x){ return x.key === b.dataset.key; })[0];
+      var t = g && prompt('枠の名前', g.title);
+      if (t && t.trim() && t.trim() !== g.title) send({ op: 'group', key: g.key, title: t.trim() }, '枠の名前を直しました');
+    } else if (act === 'gadd') {
+      var t2 = prompt('新しい枠の名前（例：3月の研究部会）', '');
+      if (t2 && t2.trim()) send({ op: 'group', title: t2.trim() }, '枠を足しました');
+    } else if (act === 'gdel') {
+      if (confirm('この枠を消します。よいですか？')) send({ op: 'gdel', key: b.dataset.key }, '枠を消しました');
+    }
+  });
+
+  document.addEventListener('submit', function(ev){
+    var f = ev.target; ev.preventDefault();
+    var kind = f.dataset.f;
+    if (kind === 'gate') { var p = f.pass.value.trim(); if (p) tryPass(p, false); return; }
+    var fe = f.querySelector('.ferr');
+    if (kind === 'meet') {
+      if (!f.date.value) { fe.textContent = '日にちを入れてください。'; return; }
+      send({ op: 'meet', meeting: { label: f.label.value.trim(), date: f.date.value, note: f.note.value.trim() } }, '部会の日を直しました');
+      return;
+    }
+    if (kind === 'item') {
+      var text = f.text.value.replace(/\s*\n\s*/g, ' ').trim();
+      var who = [];
+      f.querySelectorAll('[data-w]').forEach(function(x){ if (x.getAttribute('aria-pressed') === 'true') who.push(x.dataset.w); });
+      f.more.value.split(/[、,，\s]+/).forEach(function(w){ w = w.trim(); if (w && who.indexOf(w) < 0) who.push(w); });
+      if (!text) { fe.textContent = 'やることを書いてください。'; return; }
+      if (!who.length) { fe.textContent = '担当を1人以上えらんでください。'; return; }
+      var id = f.dataset.id;
+      var old = id ? D.items.filter(function(i){ return i.id === id; })[0] : null;
+      var item = { id: id || '', group: f.group ? f.group.value : f.dataset.group, text: text, who: who, due: f.due.value, note: f.note.value.trim(), sub: f.sub.checked };
+      if (old && old.done) item.done = old.done;
+      var body = { op: 'save', item: item };
+      if (!id) {   // 足すときは、その枠のいちばん下へ
+        var inG = D.items.filter(function(i){ return i.group === item.group; });
+        if (inG.length) body.after = inG[inG.length - 1].id;
+      }
+      send(body, id ? '直しました' : '足しました');
+    }
+  });
+
+  // 別の人が直したかもしれないので、画面にもどってきたら読みなおす
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') load(); });
+
+  if (D) render(); else { $('title').textContent = '研究部チェックリスト'; }
+  if (pass && API) tryPass(pass, true);
+  load();
 })();
 </script>
 </body></html>
